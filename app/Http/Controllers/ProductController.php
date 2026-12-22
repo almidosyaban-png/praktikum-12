@@ -2,12 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Product;
 use App\Models\Category;
+use App\Models\Product;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
-class ProductController extends Controller
+class ProductController extends Controller implements HasMiddleware
 {
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('role:admin', only: ['create', 'store', 'edit', 'update', 'destroy']),
+        ];
+    }
+
     // READ: Menampilkan semua produk
     public function index()
     {
@@ -37,7 +46,7 @@ class ProductController extends Controller
         Product::create($validated);
 
         return redirect()->route('products.index')
-                         ->with('success', 'Produk berhasil ditambahkan.');
+            ->with('success', 'Produk berhasil ditambahkan.');
     }
 
     // READ: Menampilkan detail produk
@@ -71,7 +80,7 @@ class ProductController extends Controller
         $product->update($validated);
 
         return redirect()->route('products.index')
-                         ->with('success', 'Produk berhasil diperbarui.');
+            ->with('success', 'Produk berhasil diperbarui.');
     }
 
     // DELETE: Hapus produk
@@ -81,6 +90,6 @@ class ProductController extends Controller
         $product->delete();
 
         return redirect()->route('products.index')
-                         ->with('success', 'Produk berhasil dihapus.');
+            ->with('success', 'Produk berhasil dihapus.');
     }
 }
